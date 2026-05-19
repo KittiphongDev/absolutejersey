@@ -223,7 +223,7 @@ export default function HomePage() {
                 id="search-input"
                 type="text"
                 className="search-input"
-                placeholder="พิมพ์ชื่อ นามสกุล / Enter your full name..."
+                placeholder="พิมพ์รหัสออร์เดอร์ / Enter your Order ID..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 autoComplete="off"
@@ -252,7 +252,7 @@ export default function HomePage() {
             </button>
           </form>
           <p className="search-hint">
-            กรุณาพิมพ์ชื่อ และนามสกุลให้ถูกต้องตามแบบฟอร์มสั่งซื้อ เพื่อค้นหา
+            กรุณาพิมพ์รหัสออร์เดอร์ของคุณเพื่อค้นหา
           </p>
         </div>
 
