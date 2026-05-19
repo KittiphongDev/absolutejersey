@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleSpreadsheet } from "google-spreadsheet";
+import { JWT } from "google-auth-library";
 
 // ===== SECURITY: Spreadsheet ID from environment variable =====
 const SPREADSHEET_ID =
@@ -51,6 +52,8 @@ interface JerseyItem {
   customName: string;
   number: string;
   faculty: string;
+  isSeparate: boolean;
+  separateStatus: string;
 }
 
 interface OrderRow {
@@ -62,10 +65,11 @@ interface OrderRow {
   phone: string;
   quantity: string;
   contact: string;
+  deliveryStatus: string;
+  separateFlags: string[];
   jerseys: JerseyItem[];
 }
 
-// Order details returned after email verification
 interface VerifiedOrderResult {
   name: string;
   orderId: string;
@@ -73,8 +77,13 @@ interface VerifiedOrderResult {
   year: string;
   quantity: string;
   contact: string;
+  deliveryStatus: string;
   jerseys: JerseyItem[];
 }
+
+const DELIVERY_SEP_SHEET_ID =
+  process.env.DELIVERY_SEP_SHEET_ID ||
+  "1IS8OgrJAeU0H4x1gHePYPayHtk_SJV1BKK_-sK8Jo7Q";
 
 /**
  * POST /api/order
@@ -169,7 +178,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Email verified — return full order details (excluding email/phone/address)
+    // Email verified — enrich jerseys with separate delivery status
+    const enrichedJerseys = [...order.jerseys];
+
+    // Check if any jerseys are separated — if so, fetch status from delivery sheet
+    const hasSeparated = enrichedJerseys.some((j) => j.isSeparate);
+    if (hasSeparated) {
+      try {
+        const sepStatuses = await fetchSeparateStatuses(order.orderId);
+        for (const jersey of enrichedJerseys) {
+          if (jersey.isSeparate) {
+            const idx = enrichedJerseys.indexOf(jersey);
+            jersey.separateStatus =
+              sepStatuses[idx + 1] || "กำลังจัดเตรียมสินค้า";
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching separate statuses:", err);
+      }
+    }
+
     const result: VerifiedOrderResult = {
       name: order.name,
       orderId: order.orderId,
@@ -177,7 +205,8 @@ export async function POST(request: NextRequest) {
       year: order.year,
       quantity: order.quantity,
       contact: order.contact,
-      jerseys: order.jerseys,
+      deliveryStatus: order.deliveryStatus,
+      jerseys: enrichedJerseys,
     };
 
     return NextResponse.json({ order: result });
@@ -219,6 +248,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
   const phoneIdx = headers.findIndex((h) => h.includes("เบอร์โทร"));
   const quantityIdx = headers.findIndex((h) => h.includes("จำนวนเสื้อ"));
   const contactIdx = headers.findIndex((h) => h.includes("ช่องทางการติดต่อ"));
+  const deliveryStatusIdx = headers.findIndex((h) => h.includes("สถานะการจัดส่ง"));
 
   const name = nameIdx >= 0 ? (values[nameIdx] || "").trim() : "";
   const orderId = orderIdIdx >= 0 ? (values[orderIdIdx] || "").trim() : "";
@@ -228,8 +258,19 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
   const phone = phoneIdx >= 0 ? (values[phoneIdx] || "").trim() : "";
   const quantity = quantityIdx >= 0 ? (values[quantityIdx] || "").trim() : "";
   const contact = contactIdx >= 0 ? (values[contactIdx] || "").trim() : "";
+  const deliveryStatus = deliveryStatusIdx >= 0 ? (values[deliveryStatusIdx] || "").trim() : "";
+
+  // Parse shirt_1 through shirt_10 flags
+  const separateFlags: string[] = [];
+  for (let i = 1; i <= 10; i++) {
+    const flagIdx = headers.findIndex((h) => h === `shirt_${i}`);
+    separateFlags.push(
+      flagIdx >= 0 ? (values[flagIdx] || "").trim().toUpperCase() : ""
+    );
+  }
 
   const jerseys: JerseyItem[] = [];
+  let jerseyCount = 0;
 
   for (let col = 0; col < headers.length; col++) {
     const h = headers[col];
@@ -242,6 +283,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
       const jerseyFaculty = (values[col + 5] || "").trim();
 
       if (color || size || customName || number) {
+        const isSep = separateFlags[jerseyCount] === "T";
         jerseys.push({
           color,
           size,
@@ -249,7 +291,10 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
           customName,
           number,
           faculty: jerseyFaculty,
+          isSeparate: isSep,
+          separateStatus: "",
         });
+        jerseyCount++;
       }
     }
   }
@@ -263,6 +308,8 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
     phone,
     quantity,
     contact,
+    deliveryStatus,
+    separateFlags,
     jerseys,
   };
 }
@@ -291,4 +338,44 @@ function parseCSVLine(line: string): string[] {
   result.push(current);
 
   return result;
+}
+
+// ===== FETCH SEPARATE DELIVERY STATUSES =====
+async function fetchSeparateStatuses(
+  orderId: string
+): Promise<Record<number, string>> {
+  const statuses: Record<number, string> = {};
+
+  try {
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${DELIVERY_SEP_SHEET_ID}/gviz/tq?tqx=out:csv`;
+    const res = await fetch(csvUrl, { next: { revalidate: 30 } });
+    const csv = await res.text();
+    const lines = csv.split("\n").filter((l) => l.trim());
+    if (lines.length < 2) return statuses;
+
+    const headers = parseCSVLine(lines[0]);
+    const orderIdCol = headers.findIndex((h) => h.includes("Order_ID"));
+    const shirtCol = headers.findIndex((h) => h.includes("เสื้อตัวที่"));
+    const statusCol = headers.findIndex((h) => h.includes("สถานะการจัดส่ง"));
+
+    if (orderIdCol < 0 || shirtCol < 0 || statusCol < 0) return statuses;
+
+    for (let i = 1; i < lines.length; i++) {
+      const vals = parseCSVLine(lines[i]);
+      if ((vals[orderIdCol] || "").trim() === orderId) {
+        const shirtNums = (vals[shirtCol] || "")
+          .split(",")
+          .map((s) => parseInt(s.trim()))
+          .filter((n) => !isNaN(n));
+        const status = (vals[statusCol] || "").trim();
+        for (const num of shirtNums) {
+          statuses[num] = status;
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Error fetching separate statuses:", err);
+  }
+
+  return statuses;
 }

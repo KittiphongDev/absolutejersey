@@ -999,6 +999,220 @@ a {
   margin-bottom: 0.6rem;
 }
 
+/* ===== CLICKABLE JERSEY ITEM ===== */
+.jersey-item.clickable {
+  cursor: pointer;
+}
+
+.jersey-item.clickable:hover {
+  background: rgba(92, 55, 29, 0.06);
+  border-color: var(--brown-muted);
+}
+
+/* ===== DELIVERY STATUS BADGE ===== */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  margin-bottom: 1rem;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-default {
+  background: rgba(92, 55, 29, 0.06);
+  color: var(--brown-warm);
+}
+
+.status-default .status-dot {
+  background: var(--brown-warm);
+}
+
+.status-pending {
+  background: rgba(217, 169, 78, 0.12);
+  color: #9a7b2e;
+}
+
+.status-pending .status-dot {
+  background: #d4a94e;
+  animation: breathe 2s ease-in-out infinite;
+}
+
+.status-success {
+  background: rgba(72, 150, 96, 0.1);
+  color: #3a7d4e;
+}
+
+.status-success .status-dot {
+  background: #48964e;
+}
+
+/* ===== JERSEY DETAIL MODAL ===== */
+.jersey-detail-box {
+  max-width: 440px;
+}
+
+.jersey-detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.jersey-detail-row {
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  background: rgba(92, 55, 29, 0.025);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+}
+
+.jersey-detail-label {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  min-width: 80px;
+  font-weight: 500;
+}
+
+.jersey-detail-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--brown-deep);
+}
+
+/* ===== SEPARATE DELIVERY BUTTON ===== */
+.sep-delivery-btn {
+  width: 100%;
+  padding: 0.8rem 1.5rem;
+  background: transparent;
+  border: 2px dashed var(--border-warm);
+  border-radius: var(--radius-sm);
+  color: var(--brown-warm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.02em;
+}
+
+.sep-delivery-btn:hover {
+  background: rgba(92, 55, 29, 0.04);
+  border-color: var(--brown-muted);
+  color: var(--brown-deep);
+}
+
+/* ===== MODAL TEXTAREA ===== */
+.modal-textarea {
+  resize: vertical;
+  min-height: 70px;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ===== SLIP UPLOAD AREA ===== */
+.slip-upload-area {
+  margin-bottom: 0.75rem;
+}
+
+.slip-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 1.5rem 1rem;
+  border: 2px dashed var(--border-medium);
+  border-radius: var(--radius-md);
+  background: rgba(92, 55, 29, 0.02);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.slip-dropzone:hover {
+  border-color: var(--brown-muted);
+  background: rgba(92, 55, 29, 0.04);
+}
+
+.slip-dropzone-icon {
+  font-size: 1.5rem;
+}
+
+.slip-dropzone-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--brown-warm);
+}
+
+.slip-dropzone-hint {
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.slip-preview-wrap {
+  position: relative;
+  text-align: center;
+}
+
+.slip-preview-img {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  object-fit: contain;
+}
+
+.slip-reselect-btn {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  background: rgba(92, 55, 29, 0.06);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  color: var(--brown-warm);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.slip-reselect-btn:hover {
+  background: rgba(92, 55, 29, 0.1);
+}
+
+/* ===== SUCCESS POPUP ===== */
+.success-box {
+  text-align: center;
+  max-width: 360px;
+}
+
+.success-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: rgba(72, 150, 96, 0.12);
+  color: #3a7d4e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
 /* ===== FOOTER ===== */
 .footer {
   position: fixed;
@@ -1174,6 +1388,98 @@ a {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* ===== SEPARATE DELIVERY (MULTI-SHIRT) ===== */
+.shirt-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.shirt-select-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shirt-select-item:hover:not(.disabled) {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: var(--border-warm);
+}
+
+.shirt-select-item.selected {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--accent-blue-deep);
+  box-shadow: 0 2px 10px rgba(127, 174, 196, 0.15);
+}
+
+.shirt-select-item.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+
+.shirt-select-num {
+  font-weight: 600;
+  color: var(--text-primary);
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-cream);
+  border-radius: 50%;
+  font-size: 0.8rem;
+}
+
+.shirt-select-info {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.shirt-select-tag {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  background: var(--accent-blue);
+  color: white;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.shirt-select-tag.done {
+  background: var(--border-warm);
+  color: var(--text-secondary);
+}
+
+.sep-already-badge {
+  text-align: center;
+  margin-top: 1.5rem;
+  padding: 0.8rem;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.separate-badge {
+  background: #f0ebe1;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-warm);
 }
 
 /* ===== RESPONSIVE: Small Mobile ===== */
