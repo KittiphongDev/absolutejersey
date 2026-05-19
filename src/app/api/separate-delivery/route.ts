@@ -230,37 +230,41 @@ export async function POST(request: NextRequest) {
       await mainDoc.loadInfo();
       const mainSheet = mainDoc.sheetsByIndex[0];
 
-      // Because main sheet has duplicate headers, getRows() fails.
-      // So we find the row index using the CSV endpoint, then update via cells.
-      const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
-      const csvResponse = await fetch(csvUrl, { next: { revalidate: 0 }, cache: "no-store" });
-      const csvText = await csvResponse.text();
-      const lines = csvText.split("\n").filter((l) => l.trim());
+      // Find the headers by loading the first row
+      const MAX_COLS = mainSheet.columnCount || 200;
+      await mainSheet.loadCells({
+        startRowIndex: 0,
+        endRowIndex: 1,
+        startColumnIndex: 0,
+        endColumnIndex: MAX_COLS
+      });
 
-      if (lines.length > 0) {
-        // Simple CSV parser for the headers and finding the row
-        const parseLine = (line: string) => {
-          const res = [];
-          let cur = "", inQ = false;
-          for (let i = 0; i < line.length; i++) {
-            const c = line[i];
-            if (c === '"') {
-              if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else { inQ = !inQ; }
-            } else if (c === ',' && !inQ) { res.push(cur); cur = ""; }
-            else { cur += c; }
-          }
-          res.push(cur);
-          return res;
-        };
+      let orderIdColIdx = -1;
+      const headers: string[] = [];
+      for (let c = 0; c < MAX_COLS; c++) {
+        const val = mainSheet.getCell(0, c).value;
+        const headerName = val ? String(val).trim() : "";
+        headers.push(headerName);
+        if (headerName === "Order_ID") {
+          orderIdColIdx = c;
+        }
+      }
 
-        const headers = parseLine(lines[0]);
-        const orderIdColIdx = headers.findIndex(h => h === "Order_ID");
+      if (orderIdColIdx >= 0) {
+        // Load the Order_ID column to find the row
+        const MAX_ROWS = mainSheet.rowCount || 5000;
+        await mainSheet.loadCells({
+          startRowIndex: 0,
+          endRowIndex: MAX_ROWS,
+          startColumnIndex: orderIdColIdx,
+          endColumnIndex: orderIdColIdx + 1
+        });
 
         let targetRowIdx = -1;
-        for (let i = 1; i < lines.length; i++) {
-          const vals = parseLine(lines[i]);
-          if ((vals[orderIdColIdx] || "").trim() === orderId) {
-            targetRowIdx = i; // 0-based index matches lines array
+        for (let r = 1; r < MAX_ROWS; r++) {
+          const val = mainSheet.getCell(r, orderIdColIdx).value;
+          if (val && String(val).trim() === orderId) {
+            targetRowIdx = r;
             break;
           }
         }
