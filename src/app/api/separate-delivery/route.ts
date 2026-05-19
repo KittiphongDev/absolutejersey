@@ -42,9 +42,10 @@ function sanitize(input: string): string {
 
 // ===== AUTH HELPER =====
 function getServiceAuth() {
-  const email = process.env.GOOGLE_CLIENT_EMAIL;
-  // Handle newlines in the private key from the .env file
-  const key = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const email = process.env.GOOGLE_CLIENT_EMAIL?.replace(/^["']|["']$/g, "");
+  // Handle newlines in the private key from the .env file and remove any surrounding quotes
+  let key = process.env.GOOGLE_PRIVATE_KEY || "";
+  key = key.replace(/\\n/g, "\n").replace(/^["']|["']$/g, "").trim();
 
   if (!email || !key) {
     throw new Error("Missing Google Service Account credentials in environment variables.");
