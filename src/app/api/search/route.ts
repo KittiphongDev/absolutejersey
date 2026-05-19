@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleSpreadsheet } from "google-spreadsheet";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
 // ===== SECURITY: Spreadsheet ID from environment variable =====
 const SPREADSHEET_ID =
   process.env.SPREADSHEET_ID ||
@@ -140,7 +137,7 @@ export async function GET(request: NextRequest) {
     } catch {
       // Fallback: fetch public CSV directly (works for public sheets)
       const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
-      const csvResponse = await fetch(csvUrl, { cache: "no-store" });
+      const csvResponse = await fetch(csvUrl, { next: { revalidate: 10 } });
       const csvText = await csvResponse.text();
       orders = parseCSVToOrders(csvText);
     }
