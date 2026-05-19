@@ -42,13 +42,17 @@ function sanitize(input: string): string {
 
 // ===== AUTH HELPER =====
 function getServiceAuth() {
-  // Load credentials from secret.json in project root
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const credentials = require("../../../../secret.json");
+  const email = process.env.GOOGLE_CLIENT_EMAIL;
+  // Handle newlines in the private key from the .env file
+  const key = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+
+  if (!email || !key) {
+    throw new Error("Missing Google Service Account credentials in environment variables.");
+  }
 
   return new JWT({
-    email: credentials.client_email,
-    key: credentials.private_key,
+    email,
+    key,
     scopes: [
       "https://www.googleapis.com/auth/spreadsheets",
       "https://www.googleapis.com/auth/drive.file",
@@ -137,7 +141,6 @@ export async function POST(request: NextRequest) {
     const phone = sanitize((formData.get("phone") as string) || "");
     const address = sanitize((formData.get("address") as string) || "");
     const contactInfo = sanitize((formData.get("contactInfo") as string) || "");
-    const transferAmount = sanitize((formData.get("transferAmount") as string) || "");
     const transferDate = sanitize((formData.get("transferDate") as string) || "");
     const transferTime = sanitize((formData.get("transferTime") as string) || "");
 
@@ -152,7 +155,7 @@ export async function POST(request: NextRequest) {
     if (!orderId || !recipientName || !phone || !address || !contactInfo) {
       return NextResponse.json({ error: "กรุณากรอกข้อมูลให้ครบทุกช่อง" }, { status: 400 });
     }
-    if (!transferAmount || !transferDate || !transferTime) {
+    if (!transferDate || !transferTime) {
       return NextResponse.json({ error: "กรุณากรอกข้อมูลการโอนเงินให้ครบ" }, { status: 400 });
     }
 
@@ -205,7 +208,7 @@ export async function POST(request: NextRequest) {
         เบอร์โทรศัพท์: phone,
         ที่อยู่สำหรับการจัดส่ง: address,
         ช่องทางการติดต่อ: contactInfo,
-        จำนวนเงินที่โอน: transferAmount,
+        จำนวนเงินที่โอน: "-",
         วันที่โอน: transferDate,
         เวลาที่โอน: transferTime,
         ลิงก์สลิป: slipUrl,
