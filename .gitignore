@@ -1,5 +1,10 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# Service account credentials (NEVER COMMIT)
+secret.json
+*.secret.json
+*-credentials.json
+
 # dependencies
 /node_modules
 /.pnp
