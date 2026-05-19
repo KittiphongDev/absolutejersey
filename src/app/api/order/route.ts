@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleSpreadsheet } from "google-spreadsheet";
 import { JWT } from "google-auth-library";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 // ===== SECURITY: Spreadsheet ID from environment variable =====
 const SPREADSHEET_ID =
   process.env.SPREADSHEET_ID ||
@@ -154,7 +157,7 @@ export async function POST(request: NextRequest) {
       }
     } catch {
       const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
-      const csvResponse = await fetch(csvUrl, { next: { revalidate: 60 } });
+      const csvResponse = await fetch(csvUrl, { cache: "no-store" });
       const csvText = await csvResponse.text();
       orders = parseCSVToOrders(csvText);
     }
@@ -348,7 +351,7 @@ async function fetchSeparateStatuses(
 
   try {
     const csvUrl = `https://docs.google.com/spreadsheets/d/${DELIVERY_SEP_SHEET_ID}/gviz/tq?tqx=out:csv`;
-    const res = await fetch(csvUrl, { next: { revalidate: 30 } });
+    const res = await fetch(csvUrl, { cache: "no-store" });
     const csv = await res.text();
     const lines = csv.split("\n").filter((l) => l.trim());
     if (lines.length < 2) return statuses;
