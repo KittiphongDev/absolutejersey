@@ -142,15 +142,14 @@ export async function GET(request: NextRequest) {
       orders = parseCSVToOrders(csvText);
     }
 
-    // Search by exact full name match (case-insensitive) for user security
-    // Users must type the complete name correctly to find their order
-    const searchNormalized = query.toLowerCase().replace(/\s+/g, " ");
+    // Search by exact order ID (case-insensitive)
+    const searchNormalized = query.toLowerCase().replace(/\s+/g, "");
     const results = orders.filter((order) => {
-      const nameNormalized = order.name
+      const orderIdNormalized = order.orderId
         .trim()
         .toLowerCase()
-        .replace(/\s+/g, " ");
-      return nameNormalized === searchNormalized;
+        .replace(/\s+/g, "");
+      return orderIdNormalized === searchNormalized;
     });
 
     // ===== SECURITY: Only return name + orderId in search results =====
