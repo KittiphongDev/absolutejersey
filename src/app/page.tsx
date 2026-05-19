@@ -353,7 +353,7 @@ export default function HomePage() {
           <div className="modal-box success-box" onClick={(e) => e.stopPropagation()}>
             <div className="success-icon">✓</div>
             <h2 className="modal-title" style={{ textAlign: "center" }}>สำเร็จ!</h2>
-            <p className="modal-subtitle" style={{ textAlign: "center" }}>บันทึกข้อมูลจัดส่งแยกเรียบร้อยแล้ว<br />สถานะ: กำลังจัดเตรียมสินค้า</p>
+            <p className="modal-subtitle" style={{ textAlign: "center" }}>บันทึกข้อมูลจัดส่งแยกเรียบร้อยแล้ว</p>
             <button className="modal-submit" onClick={() => setShowSuccess(false)} type="button">ปิด</button>
           </div>
         </div>
