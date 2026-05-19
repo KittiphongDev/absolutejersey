@@ -818,6 +818,20 @@ a {
   box-shadow: 0 16px 60px rgba(92, 55, 29, 0.15);
   animation: fadeInUp 0.3s ease;
   position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Custom scrollbar for modal */
+.modal-box::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-box::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modal-box::-webkit-scrollbar-thumb {
+  background-color: var(--border-medium);
+  border-radius: 10px;
 }
 
 .modal-close {
@@ -1162,8 +1176,10 @@ a {
 }
 
 .slip-preview-wrap {
-  position: relative;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .slip-preview-img {
@@ -1498,6 +1514,8 @@ a {
 .bank-acc-img {
   width: 100%;
   max-width: 320px;
+  max-height: 200px;
+  object-fit: contain;
   height: auto;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-soft);

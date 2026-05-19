@@ -247,10 +247,10 @@ export default function HomePage() {
             <div className="jersey-detail-grid">
               {selectedJersey.jersey.color && (<div className="jersey-detail-row"><span className="jersey-detail-label">สี</span><span className="jersey-detail-value">{selectedJersey.jersey.color.replace(/🩵|💖/g, "").trim()}</span></div>)}
               {selectedJersey.jersey.size && (<div className="jersey-detail-row"><span className="jersey-detail-label">ไซส์</span><span className="jersey-detail-value">{selectedJersey.jersey.size}</span></div>)}
-              {selectedJersey.jersey.generation && (<div className="jersey-detail-row"><span className="jersey-detail-label">รุ่น</span><span className="jersey-detail-value">{selectedJersey.jersey.generation}</span></div>)}
+              {selectedJersey.jersey.generation && (<div className="jersey-detail-row"><span className="jersey-detail-label">เลขที่อกขวา</span><span className="jersey-detail-value">{selectedJersey.jersey.generation}</span></div>)}
               {selectedJersey.jersey.customName && (<div className="jersey-detail-row"><span className="jersey-detail-label">ชื่อบนเสื้อ</span><span className="jersey-detail-value">{selectedJersey.jersey.customName}</span></div>)}
               {selectedJersey.jersey.number && (<div className="jersey-detail-row"><span className="jersey-detail-label">เลขบนเสื้อ</span><span className="jersey-detail-value">{selectedJersey.jersey.number}</span></div>)}
-              {selectedJersey.jersey.faculty && (<div className="jersey-detail-row"><span className="jersey-detail-label">คณะ</span><span className="jersey-detail-value">{selectedJersey.jersey.faculty}</span></div>)}
+              {selectedJersey.jersey.faculty && (<div className="jersey-detail-row"><span className="jersey-detail-label">คำใต้เลข</span><span className="jersey-detail-value">{selectedJersey.jersey.faculty}</span></div>)}
             </div>
             {verifiedOrder.jerseys.length > 1 && !selectedJersey.jersey.isSeparate && !(verifiedOrder.deliveryStatus || "").includes("จัดส่งแล้ว") && (
               <button className="sep-delivery-btn" onClick={handleStartSepDelivery} type="button">📦 จัดส่งแยก</button>
@@ -318,7 +318,7 @@ export default function HomePage() {
             <button className="modal-close" onClick={() => setSepStep("form")} type="button" aria-label="Back">←</button>
             <h2 className="modal-title">จัดส่งแยก — ข้อมูลการโอน</h2>
             <p className="modal-subtitle">อัปโหลดภาพสลิปและกรอกข้อมูลการโอนเงิน</p>
-            
+
             <div className="bank-account-box">
               <Image src="/img/bank_acc.jpg" alt="Bank Account Details" width={400} height={200} className="bank-acc-img" />
               <a href="/img/bank_acc.jpg" download className="bank-download-btn">ดาวน์โหลดรูปภาพเพื่อสแกนจ่าย</a>
