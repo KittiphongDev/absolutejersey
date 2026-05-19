@@ -8,7 +8,7 @@ interface VerifiedOrder { name: string; orderId: string; faculty: string; year: 
 interface SearchResponse { results: SearchResult[]; total: number; query: string; error?: string; }
 interface OrderResponse { order?: VerifiedOrder; error?: string; }
 interface DeliveryForm { recipientName: string; phone: string; address: string; contactInfo: string; }
-interface PaymentForm { amount: string; date: string; time: string; }
+interface PaymentForm { date: string; time: string; }
 
 export default function HomePage() {
   const [query, setQuery] = useState("");
@@ -26,7 +26,7 @@ export default function HomePage() {
   const [sepStep, setSepStep] = useState<null | "select" | "form" | "payment">(null);
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [deliveryForm, setDeliveryForm] = useState<DeliveryForm>({ recipientName: "", phone: "", address: "", contactInfo: "" });
-  const [paymentForm, setPaymentForm] = useState<PaymentForm>({ amount: "", date: "", time: "" });
+  const [paymentForm, setPaymentForm] = useState<PaymentForm>({ date: "", time: "" });
   const [slipFile, setSlipFile] = useState<File | null>(null);
   const [slipPreview, setSlipPreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -71,7 +71,7 @@ export default function HomePage() {
   };
 
   const openJerseyDetail = (jersey: JerseyItem, index: number) => { setSelectedJersey({ jersey, index }); setSepStep(null); setSubmitError(""); };
-  const closeJerseyDetail = () => { setSelectedJersey(null); setSepStep(null); setSelectedIndices([]); setDeliveryForm({ recipientName: "", phone: "", address: "", contactInfo: "" }); setPaymentForm({ amount: "", date: "", time: "" }); setSlipFile(null); setSlipPreview(null); setSubmitError(""); };
+  const closeJerseyDetail = () => { setSelectedJersey(null); setSepStep(null); setSelectedIndices([]); setDeliveryForm({ recipientName: "", phone: "", address: "", contactInfo: "" }); setPaymentForm({ date: "", time: "" }); setSlipFile(null); setSlipPreview(null); setSubmitError(""); };
 
   const handleStartSepDelivery = () => {
     if (!selectedJersey || !verifiedOrder) return;
@@ -106,7 +106,7 @@ export default function HomePage() {
 
   const handleSubmitSepDelivery = async (e: FormEvent) => {
     e.preventDefault();
-    if (!slipFile || !paymentForm.amount || !paymentForm.date || !paymentForm.time || !verifiedOrder) { setSubmitError("กรุณากรอกข้อมูลและอัปโหลดสลิปให้ครบ"); return; }
+    if (!slipFile || !paymentForm.date || !paymentForm.time || !verifiedOrder) { setSubmitError("กรุณากรอกข้อมูลและอัปโหลดสลิปให้ครบ"); return; }
     setSubmitting(true); setSubmitError("");
 
     const allInfo = selectedIndices.map((idx) => {
@@ -123,7 +123,6 @@ export default function HomePage() {
     fd.append("phone", deliveryForm.phone);
     fd.append("address", deliveryForm.address);
     fd.append("contactInfo", deliveryForm.contactInfo);
-    fd.append("transferAmount", paymentForm.amount);
     fd.append("transferDate", paymentForm.date);
     fd.append("transferTime", paymentForm.time);
     fd.append("slip", slipFile);
@@ -319,6 +318,12 @@ export default function HomePage() {
             <button className="modal-close" onClick={() => setSepStep("form")} type="button" aria-label="Back">←</button>
             <h2 className="modal-title">จัดส่งแยก — ข้อมูลการโอน</h2>
             <p className="modal-subtitle">อัปโหลดภาพสลิปและกรอกข้อมูลการโอนเงิน</p>
+            
+            <div className="bank-account-box">
+              <Image src="/img/bank_acc.jpg" alt="Bank Account Details" width={400} height={200} className="bank-acc-img" />
+              <a href="/img/bank_acc.jpg" download className="bank-download-btn">ดาวน์โหลดรูปภาพเพื่อสแกนจ่าย</a>
+            </div>
+
             <form onSubmit={handleSubmitSepDelivery}>
               <div className="slip-upload-area">
                 {slipPreview ? (
@@ -333,7 +338,6 @@ export default function HomePage() {
                   </label>
                 )}
               </div>
-              <input className="modal-input" placeholder="จำนวนเงินที่โอน (บาท)" type="number" step="0.01" value={paymentForm.amount} onChange={(e) => setPaymentForm(p => ({ ...p, amount: e.target.value }))} required />
               <input className="modal-input" placeholder="วันที่โอน" type="date" value={paymentForm.date} onChange={(e) => setPaymentForm(p => ({ ...p, date: e.target.value }))} required />
               <input className="modal-input" placeholder="เวลาที่โอน" type="time" value={paymentForm.time} onChange={(e) => setPaymentForm(p => ({ ...p, time: e.target.value }))} required />
               <div className="modal-error">{submitError}</div>

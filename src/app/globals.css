@@ -1482,6 +1482,53 @@ a {
   border: 1px dashed var(--border-warm);
 }
 
+/* ===== BANK ACCOUNT STYLES ===== */
+.bank-account-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.bank-acc-img {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+}
+
+.bank-download-btn {
+  font-size: 0.85rem;
+  color: var(--accent-blue-deep);
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  background: white;
+  transition: all 0.2s ease;
+}
+
+.bank-download-btn:hover {
+  background: var(--bg-cream);
+  border-color: var(--accent-blue-deep);
+  color: var(--text-primary);
+}
+
+.bank-download-btn::before {
+  content: "⬇";
+  font-size: 0.9rem;
+}
+
 /* ===== RESPONSIVE: Small Mobile ===== */
 @media (max-width: 400px) {
   .page-wrapper {
