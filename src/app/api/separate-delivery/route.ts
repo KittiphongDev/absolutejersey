@@ -222,20 +222,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Update main sheet: set shirt_X = "T" for each selected jersey
+    // Update main sheet: set shirt_X = "T" for each selected jersey 
     const SPREADSHEET_ID = process.env.SPREADSHEET_ID || "1atLil9SgvlQzJIr7cUvPkwi6Jn_1FcW_fC5XZdguj1I";
     try {
       const mainDoc = new GoogleSpreadsheet(SPREADSHEET_ID, auth);
       await mainDoc.loadInfo();
       const mainSheet = mainDoc.sheetsByIndex[0];
-      
+
       // Because main sheet has duplicate headers, getRows() fails.
       // So we find the row index using the CSV endpoint, then update via cells.
       const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
       const csvResponse = await fetch(csvUrl, { next: { revalidate: 0 }, cache: "no-store" });
       const csvText = await csvResponse.text();
       const lines = csvText.split("\n").filter((l) => l.trim());
-      
+
       if (lines.length > 0) {
         // Simple CSV parser for the headers and finding the row
         const parseLine = (line: string) => {
@@ -244,7 +244,7 @@ export async function POST(request: NextRequest) {
           for (let i = 0; i < line.length; i++) {
             const c = line[i];
             if (c === '"') {
-              if (inQ && line[i+1] === '"') { cur += '"'; i++; } else { inQ = !inQ; }
+              if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else { inQ = !inQ; }
             } else if (c === ',' && !inQ) { res.push(cur); cur = ""; }
             else { cur += c; }
           }
@@ -254,7 +254,7 @@ export async function POST(request: NextRequest) {
 
         const headers = parseLine(lines[0]);
         const orderIdColIdx = headers.findIndex(h => h === "Order_ID");
-        
+
         let targetRowIdx = -1;
         for (let i = 1; i < lines.length; i++) {
           const vals = parseLine(lines[i]);
@@ -304,7 +304,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Separate delivery error:", error);
     return NextResponse.json(
-      { error: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง" },
+      { error: "เกิดข้อผิดพลาด กรุณาลองใหม่ในภายหลัง" },
       { status: 500 }
     );
   }
