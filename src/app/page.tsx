@@ -338,8 +338,14 @@ export default function HomePage() {
                   </label>
                 )}
               </div>
-              <input className="modal-input" placeholder="วันที่โอน" type="date" value={paymentForm.date} onChange={(e) => setPaymentForm(p => ({ ...p, date: e.target.value }))} required />
-              <input className="modal-input" placeholder="เวลาที่โอน" type="time" value={paymentForm.time} onChange={(e) => setPaymentForm(p => ({ ...p, time: e.target.value }))} required />
+              <div>
+                <label className="input-label">วันที่โอน (Transfer Date)</label>
+                <input className="modal-input" placeholder="วันที่โอน" type="date" value={paymentForm.date} onChange={(e) => setPaymentForm(p => ({ ...p, date: e.target.value }))} required />
+              </div>
+              <div>
+                <label className="input-label">เวลาที่โอน (Transfer Time)</label>
+                <input className="modal-input" placeholder="เวลาที่โอน" type="time" value={paymentForm.time} onChange={(e) => setPaymentForm(p => ({ ...p, time: e.target.value }))} required />
+              </div>
               <div className="modal-error">{submitError}</div>
               <button type="submit" className="modal-submit" disabled={submitting || !slipFile}>{submitting ? "กำลังส่ง..." : "ยืนยันการจัดส่งแยก"}</button>
             </form>

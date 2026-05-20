@@ -892,6 +892,16 @@ a {
   margin-left: auto;
 }
 
+.input-label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brown-deep);
+  margin-bottom: 0.25rem;
+  margin-left: 0.1rem;
+}
+
 .modal-input {
   width: 100%;
   padding: 0.85rem 1rem;
