@@ -165,6 +165,12 @@ export async function POST(request: NextRequest) {
         headers: { Authorization: `Bearer ${token.token}` },
         cache: "no-store"
       });
+      
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`Google Sheets API failed: ${res.status} ${errorText}`);
+      }
+      
       const data = await res.json();
       
       if (data.values && data.values.length >= 2) {
