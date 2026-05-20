@@ -201,7 +201,7 @@ export default function HomePage() {
                     <div className="jersey-number">{jIdx + 1}</div>
                     <div className="jersey-info">
                       {jersey.color && (<span className={`jersey-chip ${getColorClass(jersey.color)}`}>{jersey.color.replace(/🩵|💖/g, "").trim()}</span>)}
-                      {jersey.size && (<span className="jersey-chip size">{jersey.size}</span>)}
+                      {jersey.size && (<span className="jersey-chip size">{jersey.size.replace(/\s*\(.*?\)/g, "").trim()}</span>)}
                       {jersey.generation && (<span className="jersey-chip size">{jersey.generation}</span>)}
                       {jersey.customName && (<span className="jersey-chip name">{jersey.customName}</span>)}
                       {jersey.number && (<span className="jersey-chip size">{jersey.number}</span>)}
@@ -246,7 +246,7 @@ export default function HomePage() {
             <h2 className="modal-title">เสื้อตัวที่ {selectedJersey.index + 1}</h2>
             <div className="jersey-detail-grid">
               {selectedJersey.jersey.color && (<div className="jersey-detail-row"><span className="jersey-detail-label">สี</span><span className="jersey-detail-value">{selectedJersey.jersey.color.replace(/🩵|💖/g, "").trim()}</span></div>)}
-              {selectedJersey.jersey.size && (<div className="jersey-detail-row"><span className="jersey-detail-label">ไซส์</span><span className="jersey-detail-value">{selectedJersey.jersey.size}</span></div>)}
+              {selectedJersey.jersey.size && (<div className="jersey-detail-row"><span className="jersey-detail-label">ไซส์</span><span className="jersey-detail-value">{selectedJersey.jersey.size.replace(/\s*\(.*?\)/g, "").trim()}</span></div>)}
               {selectedJersey.jersey.generation && (<div className="jersey-detail-row"><span className="jersey-detail-label">เลขที่อกขวา</span><span className="jersey-detail-value">{selectedJersey.jersey.generation}</span></div>)}
               {selectedJersey.jersey.customName && (<div className="jersey-detail-row"><span className="jersey-detail-label">ชื่อบนเสื้อ</span><span className="jersey-detail-value">{selectedJersey.jersey.customName}</span></div>)}
               {selectedJersey.jersey.number && (<div className="jersey-detail-row"><span className="jersey-detail-label">เลขบนเสื้อ</span><span className="jersey-detail-value">{selectedJersey.jersey.number}</span></div>)}
@@ -279,7 +279,7 @@ export default function HomePage() {
                     <input type="checkbox" checked={isSelected} onChange={() => toggleShirtSelection(idx)} disabled={isInitiator || disabled} />
                     <span className="shirt-select-num">{idx + 1}</span>
                     <span className="shirt-select-info">
-                      {[j.color?.replace(/🩵|💖/g, "").trim(), j.size, j.customName].filter(Boolean).join(" • ")}
+                      {[j.color?.replace(/🩵|💖/g, "").trim(), j.size?.replace(/\s*\(.*?\)/g, "").trim(), j.customName].filter(Boolean).join(" • ")}
                     </span>
                     {isInitiator && <span className="shirt-select-tag">เสื้อหลัก</span>}
                     {j.isSeparate && !isInitiator && <span className="shirt-select-tag done">จัดส่งแยกแล้ว</span>}
