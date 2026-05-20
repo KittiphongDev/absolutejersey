@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleSpreadsheet } from "google-spreadsheet";
+import { JWT } from "google-auth-library";
 
 // ===== SECURITY: Spreadsheet ID from environment variable =====
 const SPREADSHEET_ID =
@@ -78,6 +79,20 @@ interface SearchResult {
   orderId: string;
 }
 
+// ===== AUTH HELPER =====
+function getServiceAuth() {
+  const email = process.env.GOOGLE_CLIENT_EMAIL?.replace(/^["']|["']$/g, "");
+  let key = process.env.GOOGLE_PRIVATE_KEY || "";
+  key = key.replace(/\\n/g, "\n").replace(/^["']|["']$/g, "").trim();
+
+  if (!email || !key) return null;
+  return new JWT({
+    email,
+    key,
+    scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+  });
+}
+
 export async function GET(request: NextRequest) {
   // ===== Rate limiting check =====
   const forwarded = request.headers.get("x-forwarded-for");
@@ -117,24 +132,38 @@ export async function GET(request: NextRequest) {
     let orders: OrderRow[] = [];
 
     try {
-      // Try using google-spreadsheet with API key if available
-      if (process.env.GOOGLE_API_KEY) {
-        const doc = new GoogleSpreadsheet(SPREADSHEET_ID, {
-          apiKey: process.env.GOOGLE_API_KEY,
-        });
-        await doc.loadInfo();
-        const sheet = doc.sheetsByIndex[0];
-        const sheetRows = await sheet.getRows();
+      const auth = getServiceAuth();
+      if (!auth) throw new Error("No service auth available");
 
-        orders = sheetRows.map((row) => {
-          const headers = sheet.headerValues;
-          const values: string[] = headers.map((h) => row.get(h) || "");
-          return parseOrderFromValues(headers, values);
-        });
-      } else {
-        throw new Error("No API key, using CSV fallback");
+      const doc = new GoogleSpreadsheet(SPREADSHEET_ID, auth);
+      await doc.loadInfo();
+      const sheet = doc.sheetsByIndex[0];
+      
+      // Fetch raw values using Google Sheets API to avoid duplicate headers error and gviz caching
+      const token = await auth.getAccessToken();
+      const encodedTitle = encodeURIComponent(sheet.title);
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodedTitle}`;
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token.token}` },
+        cache: "no-store"
+      });
+      
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`Google Sheets API failed: ${res.status} ${errorText}`);
       }
-    } catch {
+      
+      const data = await res.json();
+      
+      if (data.values && data.values.length >= 2) {
+        const headers = data.values[0].map((h: any) => String(h || "").trim());
+        for (let i = 1; i < data.values.length; i++) {
+          const rowValues = data.values[i].map((v: any) => String(v || "").trim());
+          orders.push(parseOrderFromValues(headers, rowValues));
+        }
+      }
+    } catch (apiError) {
+      console.error("Sheets API error (fallback to CSV):", apiError);
       // Fallback: fetch public CSV directly (works for public sheets)
       const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv`;
       const csvResponse = await fetch(csvUrl, { next: { revalidate: 10 } });
