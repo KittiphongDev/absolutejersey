@@ -826,9 +826,11 @@ a {
 .modal-box::-webkit-scrollbar {
   width: 6px;
 }
+
 .modal-box::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .modal-box::-webkit-scrollbar-thumb {
   background-color: var(--border-medium);
   border-radius: 10px;
