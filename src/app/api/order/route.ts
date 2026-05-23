@@ -67,6 +67,7 @@ interface JerseyItem {
   number: string;
   faculty: string;
   isSeparate: boolean;
+  separateBy: string;
   separateStatus: string;
 }
 
@@ -294,7 +295,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
   for (let i = 1; i <= 10; i++) {
     const flagIdx = headers.findIndex((h) => h === `shirt_${i}`);
     separateFlags.push(
-      flagIdx >= 0 ? (values[flagIdx] || "").trim().toUpperCase() : ""
+      flagIdx >= 0 ? (values[flagIdx] || "").trim() : ""
     );
   }
 
@@ -312,7 +313,9 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
       const jerseyFaculty = (values[col + 5] || "").trim();
 
       if (color || size || customName || number) {
-        const isSep = separateFlags[jerseyCount] === "T";
+        const flagRaw = separateFlags[jerseyCount] || "";
+        const isSep = flagRaw.toUpperCase().startsWith("T");
+        const separateBy = isSep && flagRaw.includes(":") ? flagRaw.split(":").slice(1).join(":") : "";
         jerseys.push({
           color,
           size,
@@ -321,6 +324,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
           number,
           faculty: jerseyFaculty,
           isSeparate: isSep,
+          separateBy,
           separateStatus: "",
         });
         jerseyCount++;

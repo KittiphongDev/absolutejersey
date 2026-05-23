@@ -2,7 +2,7 @@
 import { useState, useCallback, FormEvent } from "react";
 import Image from "next/image";
 
-interface JerseyItem { color: string; size: string; generation: string; customName: string; number: string; faculty: string; isSeparate: boolean; separateStatus: string; }
+interface JerseyItem { color: string; size: string; generation: string; customName: string; number: string; faculty: string; isSeparate: boolean; separateBy: string; separateStatus: string; }
 interface SearchResult { name: string; orderId: string; }
 interface VerifiedOrder { name: string; orderId: string; faculty: string; year: string; quantity: string; contact: string; deliveryStatus: string; jerseys: JerseyItem[]; }
 interface SearchResponse { results: SearchResult[]; total: number; query: string; error?: string; }
@@ -134,7 +134,7 @@ export default function HomePage() {
       // Mark selected jerseys as separated locally
       setVerifiedOrder((prev) => {
         if (!prev) return prev;
-        const updated = { ...prev, jerseys: prev.jerseys.map((j, i) => selectedIndices.includes(i) ? { ...j, isSeparate: true, separateStatus: "กำลังจัดเตรียมสินค้า" } : j) };
+        const updated = { ...prev, jerseys: prev.jerseys.map((j, i) => selectedIndices.includes(i) ? { ...j, isSeparate: true, separateBy: deliveryForm.recipientName, separateStatus: "กำลังจัดเตรียมสินค้า" } : j) };
         return updated;
       });
       setShowSuccess(true); closeJerseyDetail();
@@ -206,7 +206,7 @@ export default function HomePage() {
                       {jersey.customName && (<span className="jersey-chip name">{jersey.customName}</span>)}
                       {jersey.number && (<span className="jersey-chip size">{jersey.number}</span>)}
                       {jersey.faculty && (<span className="jersey-chip faculty">{jersey.faculty}</span>)}
-                      {jersey.isSeparate && (<span className="jersey-chip separate-badge">📦 จัดส่งแยก</span>)}
+                      {jersey.isSeparate && (<span className="jersey-chip separate-badge">📦 จัดส่งแยก{jersey.separateBy ? ` โดย ${jersey.separateBy}` : ""}</span>)}
                     </div>
                     <span className="order-card-arrow">→</span>
                   </div>
@@ -256,7 +256,7 @@ export default function HomePage() {
               <button className="sep-delivery-btn" onClick={handleStartSepDelivery} type="button">📦 จัดส่งแยก</button>
             )}
             {selectedJersey.jersey.isSeparate && (
-              <div className="sep-already-badge">✓ จัดส่งแยกแล้ว</div>
+              <div className="sep-already-badge">✓ จัดส่งแยกแล้ว{selectedJersey.jersey.separateBy ? ` โดย ${selectedJersey.jersey.separateBy}` : ""}</div>
             )}
           </div>
         </div>
