@@ -290,7 +290,7 @@ export async function POST(request: NextRequest) {
 
             for (const cIdx of colsToUpdate) {
               const cell = mainSheet.getCell(targetRowIdx, cIdx);
-              cell.value = "T";
+              cell.value = `T:${recipientName}`;
             }
             await mainSheet.saveUpdatedCells();
           }
