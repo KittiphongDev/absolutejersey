@@ -153,6 +153,19 @@ export default function HomePage() {
     return "status-default";
   };
 
+  /** Mask a name for privacy: show leading chars, rest as asterisks */
+  const maskName = (name: string): string => {
+    if (!name) return "";
+    const words = name.trim().split(/\s+/);
+    const isSingleWord = words.length === 1;
+    return words.map((word) => {
+      if (word.length <= 1) return word;
+      // Show 2 chars if it's a single-word name, 1 char if multi-word
+      const show = isSingleWord ? Math.min(2, word.length) : 1;
+      return word.slice(0, show) + "*".repeat(word.length - show);
+    }).join(" ");
+  };
+
   return (
     <>
       <div className="paper-bg" /><div className="paper-crumple" />
@@ -206,7 +219,7 @@ export default function HomePage() {
                       {jersey.customName && (<span className="jersey-chip name">{jersey.customName}</span>)}
                       {jersey.number && (<span className="jersey-chip size">{jersey.number}</span>)}
                       {jersey.faculty && (<span className="jersey-chip faculty">{jersey.faculty}</span>)}
-                      {jersey.isSeparate && (<span className="jersey-chip separate-badge">📦 จัดส่งแยก{jersey.separateBy ? ` โดย ${jersey.separateBy}` : ""}</span>)}
+                      {jersey.isSeparate && (<span className="jersey-chip separate-badge">📦 จัดส่งแยก{jersey.separateBy ? ` โดย ${maskName(jersey.separateBy)}` : ""}</span>)}
                     </div>
                     <span className="order-card-arrow">→</span>
                   </div>
@@ -256,7 +269,7 @@ export default function HomePage() {
               <button className="sep-delivery-btn" onClick={handleStartSepDelivery} type="button">📦 จัดส่งแยก</button>
             )}
             {selectedJersey.jersey.isSeparate && (
-              <div className="sep-already-badge">✓ จัดส่งแยกแล้ว{selectedJersey.jersey.separateBy ? ` โดย ${selectedJersey.jersey.separateBy}` : ""}</div>
+              <div className="sep-already-badge">✓ จัดส่งแยกแล้ว{selectedJersey.jersey.separateBy ? ` โดย ${maskName(selectedJersey.jersey.separateBy)}` : ""}</div>
             )}
           </div>
         </div>
