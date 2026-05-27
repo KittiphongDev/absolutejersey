@@ -672,6 +672,18 @@ a {
   border: 1px solid rgba(219, 168, 184, 0.3);
 }
 
+.jersey-chip.color-white {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-medium);
+}
+
+.jersey-chip.color-black {
+  background: rgba(40, 40, 40, 0.08);
+  color: #2b2b2b;
+  border: 1px solid rgba(40, 40, 40, 0.15);
+}
+
 .jersey-chip.size {
   background: rgba(92, 55, 29, 0.05);
   color: var(--brown-warm);

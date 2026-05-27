@@ -143,8 +143,11 @@ export default function HomePage() {
   };
 
   const getColorClass = (color: string): string => {
-    if (color.toLowerCase().includes("blue") || color.includes("🩵")) return "color-blue";
-    if (color.toLowerCase().includes("pink") || color.includes("💖")) return "color-pink";
+    const c = color.toLowerCase();
+    if (c.includes("blue") || color.includes("🩵")) return "color-blue";
+    if (c.includes("pink") || color.includes("💖")) return "color-pink";
+    if (c.includes("white") || c.includes("ขาว") || color.includes("🤍")) return "color-white";
+    if (c.includes("black") || c.includes("ดำ") || color.includes("🖤")) return "color-black";
     return "color-blue";
   };
   const getStatusColor = (status: string): string => {
@@ -213,7 +216,7 @@ export default function HomePage() {
                   <div className="jersey-item clickable" key={`jersey-${jIdx}`} onClick={() => openJerseyDetail(jersey, jIdx)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") openJerseyDetail(jersey, jIdx); }}>
                     <div className="jersey-number">{jIdx + 1}</div>
                     <div className="jersey-info">
-                      {jersey.color && (<span className={`jersey-chip ${getColorClass(jersey.color)}`}>{jersey.color.replace(/🩵|💖/g, "").trim()}</span>)}
+                      {jersey.color && (<span className={`jersey-chip ${getColorClass(jersey.color)}`}>{jersey.color.replace(/🩵|💖|🤍|🖤/g, "").trim()}</span>)}
                       {jersey.size && (<span className="jersey-chip size">{jersey.size.replace(/\s*\(.*?\)/g, "").trim()}</span>)}
                       {jersey.generation && (<span className="jersey-chip size">{jersey.generation}</span>)}
                       {jersey.customName && (<span className="jersey-chip name">{jersey.customName}</span>)}
@@ -258,7 +261,7 @@ export default function HomePage() {
             </div>
             <h2 className="modal-title">เสื้อตัวที่ {selectedJersey.index + 1}</h2>
             <div className="jersey-detail-grid">
-              {selectedJersey.jersey.color && (<div className="jersey-detail-row"><span className="jersey-detail-label">สี</span><span className="jersey-detail-value">{selectedJersey.jersey.color.replace(/🩵|💖/g, "").trim()}</span></div>)}
+              {selectedJersey.jersey.color && (<div className="jersey-detail-row"><span className="jersey-detail-label">สี</span><span className="jersey-detail-value">{selectedJersey.jersey.color.replace(/🩵|💖|🤍|🖤/g, "").trim()}</span></div>)}
               {selectedJersey.jersey.size && (<div className="jersey-detail-row"><span className="jersey-detail-label">ไซส์</span><span className="jersey-detail-value">{selectedJersey.jersey.size.replace(/\s*\(.*?\)/g, "").trim()}</span></div>)}
               {selectedJersey.jersey.generation && (<div className="jersey-detail-row"><span className="jersey-detail-label">เลขที่อกขวา</span><span className="jersey-detail-value">{selectedJersey.jersey.generation}</span></div>)}
               {selectedJersey.jersey.customName && (<div className="jersey-detail-row"><span className="jersey-detail-label">ชื่อบนเสื้อ</span><span className="jersey-detail-value">{selectedJersey.jersey.customName}</span></div>)}
@@ -292,7 +295,7 @@ export default function HomePage() {
                     <input type="checkbox" checked={isSelected} onChange={() => toggleShirtSelection(idx)} disabled={isInitiator || disabled} />
                     <span className="shirt-select-num">{idx + 1}</span>
                     <span className="shirt-select-info">
-                      {[j.color?.replace(/🩵|💖/g, "").trim(), j.size?.replace(/\s*\(.*?\)/g, "").trim(), j.customName].filter(Boolean).join(" • ")}
+                      {[j.color?.replace(/🩵|💖|🤍|🖤/g, "").trim(), j.size?.replace(/\s*\(.*?\)/g, "").trim(), j.customName].filter(Boolean).join(" • ")}
                     </span>
                     {isInitiator && <span className="shirt-select-tag">เสื้อหลัก</span>}
                     {j.isSeparate && !isInitiator && <span className="shirt-select-tag done">จัดส่งแยกแล้ว</span>}
