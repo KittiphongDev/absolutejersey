@@ -1,0 +1,161 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Cancel superseded PR runs, but never cancel a mid-flight production deploy
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build (includes TypeScript check)
+        run: npm run build
+
+  deploy-preview:
+    name: Deploy Preview
+    if: github.event_name == 'pull_request'
+    needs: ci
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel
+
+      - name: Pull Vercel environment (preview)
+        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build
+        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy preview
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Preview deployment"
+            echo "$url"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test (homepage + Sheets API health)
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          check() {
+            local path="$1" status=""
+            for attempt in 1 2 3 4 5; do
+              local args=(-s -o /dev/null -w "%{http_code}")
+              if [ -n "$BYPASS_SECRET" ]; then
+                args+=(-H "x-vercel-protection-bypass: $BYPASS_SECRET")
+              fi
+              status=$(curl "${args[@]}" "$DEPLOY_URL$path")
+              if [ "$status" = "200" ]; then
+                echo "OK   $path ($status)"
+                return 0
+              fi
+              echo "Attempt $attempt: $path returned $status, retrying in 10s..."
+              sleep 10
+            done
+            echo "FAIL $path (last status: $status)"
+            return 1
+          }
+          check /
+          check /api/health
+
+  deploy-production:
+    name: Deploy Production
+    if: github.event_name == 'push'
+    needs: ci
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel
+
+      - name: Pull Vercel environment (production)
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      # Deploys with production env vars but does NOT switch the live domain yet
+      - name: Deploy (without promoting the domain)
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod --skip-domain --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test with production env (homepage + Sheets API health)
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          check() {
+            local path="$1" status=""
+            for attempt in 1 2 3 4 5; do
+              local args=(-s -o /dev/null -w "%{http_code}")
+              if [ -n "$BYPASS_SECRET" ]; then
+                args+=(-H "x-vercel-protection-bypass: $BYPASS_SECRET")
+              fi
+              status=$(curl "${args[@]}" "$DEPLOY_URL$path")
+              if [ "$status" = "200" ]; then
+                echo "OK   $path ($status)"
+                return 0
+              fi
+              echo "Attempt $attempt: $path returned $status, retrying in 10s..."
+              sleep 10
+            done
+            echo "FAIL $path (last status: $status)"
+            return 1
+          }
+          check /
+          check /api/health
+
+      # Only reached if the smoke test passed — switches the live domain over
+      - name: Promote to live domain
+        run: |
+          vercel promote "${{ steps.deploy.outputs.url }}" --token=${{ secrets.VERCEL_TOKEN }}
+          {
+            echo "### Production deployment promoted"
+            echo "${{ steps.deploy.outputs.url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
