@@ -61,7 +61,7 @@ jobs:
       - name: Deploy preview
         id: deploy
         run: |
-          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          url=$(vercel deploy --prebuilt --no-wait --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           {
             echo "### Preview deployment"
@@ -77,7 +77,7 @@ jobs:
             local path="$1" status=""
             # Up to 3 minutes: with --no-wait we also poll for the deployment to become ready
             for attempt in $(seq 1 18); do
-              local args=(-s -o /dev/null -w "%{http_code}")
+              local args=(-s -o /dev/null -w "%{http_code}" -m 10)
               if [ -n "$BYPASS_SECRET" ]; then
                 args+=(-H "x-vercel-protection-bypass: $BYPASS_SECRET")
               fi
@@ -125,7 +125,7 @@ jobs:
       - name: Deploy (without promoting the domain)
         id: deploy
         run: |
-          url=$(vercel deploy --prebuilt --prod --skip-domain --token="$VERCEL_TOKEN")
+          url=$(vercel deploy --prebuilt --prod --skip-domain --no-wait --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           {
             echo "### Staged Production deployment"
@@ -142,7 +142,7 @@ jobs:
             local path="$1" status=""
             # Up to 3 minutes: with --no-wait we also poll for the deployment to become ready
             for attempt in $(seq 1 18); do
-              local args=(-s -o /dev/null -w "%{http_code}")
+              local args=(-s -o /dev/null -w "%{http_code}" -m 10)
               if [ -n "$BYPASS_SECRET" ]; then
                 args+=(-H "x-vercel-protection-bypass: $BYPASS_SECRET")
               fi
