@@ -75,7 +75,8 @@ jobs:
         run: |
           check() {
             local path="$1" status=""
-            for attempt in 1 2 3 4 5; do
+            # Up to 3 minutes: with --no-wait we also poll for the deployment to become ready
+            for attempt in $(seq 1 18); do
               local args=(-s -o /dev/null -w "%{http_code}")
               if [ -n "$BYPASS_SECRET" ]; then
                 args+=(-H "x-vercel-protection-bypass: $BYPASS_SECRET")
@@ -139,7 +140,8 @@ jobs:
         run: |
           check() {
             local path="$1" status=""
-            for attempt in 1 2 3 4 5; do
+            # Up to 3 minutes: with --no-wait we also poll for the deployment to become ready
+            for attempt in $(seq 1 18); do
               local args=(-s -o /dev/null -w "%{http_code}")
               if [ -n "$BYPASS_SECRET" ]; then
                 args+=(-H "x-vercel-protection-bypass: $BYPASS_SECRET")
