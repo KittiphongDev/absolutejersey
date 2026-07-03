@@ -156,9 +156,9 @@ export async function GET(request: NextRequest) {
       const data = await res.json();
       
       if (data.values && data.values.length >= 2) {
-        const headers = data.values[0].map((h: any) => String(h || "").trim());
+        const headers = data.values[0].map((h: unknown) => String(h || "").trim());
         for (let i = 1; i < data.values.length; i++) {
-          const rowValues = data.values[i].map((v: any) => String(v || "").trim());
+          const rowValues = data.values[i].map((v: unknown) => String(v || "").trim());
           orders.push(parseOrderFromValues(headers, rowValues));
         }
       }
