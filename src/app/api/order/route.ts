@@ -380,27 +380,53 @@ async function fetchSeparateStatuses(
   const statuses: Record<number, string> = {};
 
   try {
-    const csvUrl = `https://docs.google.com/spreadsheets/d/${DELIVERY_SEP_SHEET_ID}/gviz/tq?tqx=out:csv`;
-    const res = await fetch(csvUrl, { next: { revalidate: 10 } });
-    const csv = await res.text();
-    const lines = csv.split("\n").filter((l) => l.trim());
-    if (lines.length < 2) return statuses;
+    // Use Google Sheets API directly to avoid gviz caching issues
+    const auth = getServiceAuth();
+    if (!auth) throw new Error("No service auth available");
 
-    const headers = parseCSVLine(lines[0]);
-    const orderIdCol = headers.findIndex((h) => h.includes("Order_ID"));
-    const shirtCol = headers.findIndex((h) => h.includes("เสื้อตัวที่"));
-    const statusCol = headers.findIndex((h) => h.includes("สถานะการจัดส่ง"));
+    const token = await auth.getAccessToken();
+
+    // First, get sheet metadata to find the sheet title
+    const metaUrl = `https://sheets.googleapis.com/v4/spreadsheets/${DELIVERY_SEP_SHEET_ID}?fields=sheets.properties.title`;
+    const metaRes = await fetch(metaUrl, {
+      headers: { Authorization: `Bearer ${token.token}` },
+      cache: "no-store",
+    });
+    if (!metaRes.ok) throw new Error(`Sheets metadata failed: ${metaRes.status}`);
+    const metaData = await metaRes.json();
+    const sheetTitle = metaData.sheets?.[0]?.properties?.title || "Sheet1";
+
+    // Fetch all values from the sheet
+    const encodedTitle = encodeURIComponent(sheetTitle);
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${DELIVERY_SEP_SHEET_ID}/values/${encodedTitle}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token.token}` },
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`Google Sheets API failed: ${res.status} ${errorText}`);
+    }
+
+    const data = await res.json();
+    if (!data.values || data.values.length < 2) return statuses;
+
+    const headers = data.values[0].map((h: unknown) => String(h || "").trim());
+    const orderIdCol = headers.findIndex((h: string) => h.includes("Order_ID"));
+    const shirtCol = headers.findIndex((h: string) => h.includes("เสื้อตัวที่"));
+    const statusCol = headers.findIndex((h: string) => h.includes("สถานะการจัดส่ง"));
 
     if (orderIdCol < 0 || shirtCol < 0 || statusCol < 0) return statuses;
 
-    for (let i = 1; i < lines.length; i++) {
-      const vals = parseCSVLine(lines[i]);
-      if ((vals[orderIdCol] || "").trim() === orderId) {
+    for (let i = 1; i < data.values.length; i++) {
+      const vals = data.values[i].map((v: unknown) => String(v || "").trim());
+      if ((vals[orderIdCol] || "") === orderId) {
         const shirtNums = (vals[shirtCol] || "")
           .split(",")
-          .map((s) => parseInt(s.trim()))
-          .filter((n) => !isNaN(n));
-        const status = (vals[statusCol] || "").trim();
+          .map((s: string) => parseInt(s.trim()))
+          .filter((n: number) => !isNaN(n));
+        const status = (vals[statusCol] || "");
         for (const num of shirtNums) {
           statuses[num] = status;
         }
