@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local dev scripts, not part of the app:
+    "test-api.js",
+    "test-sheet.js",
   ]),
 ]);
 
