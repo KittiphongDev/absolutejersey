@@ -267,10 +267,20 @@ export default function HomePage() {
               return (
                 <>
                   {isDelivered && trackingNum && (
-                    <div className="tracking-row">
-                      <span className="tracking-label">Tracking</span>
-                      <span className="tracking-number">{trackingNum}</span>
-                    </div>
+                    trackingNum === "OB4761" ? (
+                      <div className="tracking-row tracking-pending">
+                        <span className="tracking-label">Tracking</span>
+                        <span className="tracking-pending-text">รอเพิ่มเลขพัสดุ</span>
+                      </div>
+                    ) : (
+                      <div className="tracking-row">
+                        <div className="tracking-info">
+                          <span className="tracking-label">Tracking</span>
+                          <span className="tracking-number">{trackingNum}</span>
+                        </div>
+                        <span className="tracking-carrier">จัดส่งโดยไปรษณีย์ไทย</span>
+                      </div>
+                    )
                   )}
                 </>
               );

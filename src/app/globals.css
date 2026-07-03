@@ -1104,8 +1104,8 @@ a {
 /* ===== TRACKING NUMBER ROW ===== */
 .tracking-row {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  flex-direction: column;
+  gap: 0.3rem;
   padding: 0.5rem 0.85rem;
   background: rgba(72, 150, 96, 0.06);
   border: 1px solid rgba(72, 150, 96, 0.15);
@@ -1120,6 +1120,35 @@ a {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   flex-shrink: 0;
+}
+
+.tracking-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tracking-carrier {
+  font-size: 0.75rem;
+  color: #6b8a74;
+}
+
+.tracking-pending {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(196, 154, 72, 0.08);
+  border-color: rgba(196, 154, 72, 0.22);
+}
+
+.tracking-pending .tracking-label {
+  color: #a07c33;
+}
+
+.tracking-pending-text {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #8a6d2f;
 }
 
 .tracking-number {
