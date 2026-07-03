@@ -395,18 +395,10 @@ async function fetchSeparateStatuses(
   const entries: Record<number, SepDeliveryEntry> = {};
 
   try {
-    const csvUrl = `https://docs.google.com/spreadsheets/d/${DELIVERY_SEP_SHEET_ID}/gviz/tq?tqx=out:csv`;
-    const res = await fetch(csvUrl, { next: { revalidate: 10 } });
-    const csv = await res.text();
-    const lines = csv.split("\n").filter((l) => l.trim());
-    if (lines.length < 2) return statuses;
+    // Use Google Sheets API directly to avoid gviz caching issues
+    const auth = getServiceAuth();
+    if (!auth) throw new Error("No service auth available");
 
-<<<<<<< Updated upstream
-    const headers = parseCSVLine(lines[0]);
-    const orderIdCol = headers.findIndex((h) => h.includes("Order_ID"));
-    const shirtCol = headers.findIndex((h) => h.includes("เสื้อตัวที่"));
-    const statusCol = headers.findIndex((h) => h.includes("สถานะการจัดส่ง"));
-=======
     const token = await auth.getAccessToken();
 
     // First, get sheet metadata to find the sheet title
@@ -435,30 +427,23 @@ async function fetchSeparateStatuses(
     const data = await res.json();
     if (!data.values || data.values.length < 2) return entries;
 
-    const headers = data.values[0].map((h: unknown) => String(h || "").trim());
+    const headers = data.values[0].map((h: any) => String(h || "").trim());
     const orderIdCol = headers.findIndex((h: string) => h.includes("Order_ID"));
     const shirtCol = headers.findIndex((h: string) => h.includes("เสื้อตัวที่"));
     const statusCol = headers.findIndex((h: string) => h.includes("สถานะการจัดส่ง"));
     const trackingCol = headers.findIndex((h: string) => h === "Tracking_ID");
->>>>>>> Stashed changes
 
     if (orderIdCol < 0 || shirtCol < 0 || statusCol < 0) return entries;
 
-    for (let i = 1; i < lines.length; i++) {
-      const vals = parseCSVLine(lines[i]);
-      if ((vals[orderIdCol] || "").trim() === orderId) {
+    for (let i = 1; i < data.values.length; i++) {
+      const vals = data.values[i].map((v: any) => String(v || "").trim());
+      if ((vals[orderIdCol] || "") === orderId) {
         const shirtNums = (vals[shirtCol] || "")
           .split(",")
-<<<<<<< Updated upstream
-          .map((s) => parseInt(s.trim()))
-          .filter((n) => !isNaN(n));
-        const status = (vals[statusCol] || "").trim();
-=======
           .map((s: string) => parseInt(s.trim()))
           .filter((n: number) => !isNaN(n));
         const status = (vals[statusCol] || "");
         const tracking = trackingCol >= 0 ? (vals[trackingCol] || "") : "";
->>>>>>> Stashed changes
         for (const num of shirtNums) {
           entries[num] = { status, trackingId: tracking };
         }
