@@ -2,9 +2,9 @@
 import { useState, useCallback, FormEvent } from "react";
 import Image from "next/image";
 
-interface JerseyItem { color: string; size: string; generation: string; customName: string; number: string; faculty: string; isSeparate: boolean; separateBy: string; separateStatus: string; }
+interface JerseyItem { color: string; size: string; generation: string; customName: string; number: string; faculty: string; isSeparate: boolean; separateBy: string; separateStatus: string; trackingId: string; }
 interface SearchResult { name: string; orderId: string; }
-interface VerifiedOrder { name: string; orderId: string; faculty: string; year: string; quantity: string; contact: string; deliveryStatus: string; jerseys: JerseyItem[]; }
+interface VerifiedOrder { name: string; orderId: string; faculty: string; year: string; quantity: string; contact: string; deliveryStatus: string; trackingId: string; jerseys: JerseyItem[]; }
 interface SearchResponse { results: SearchResult[]; total: number; query: string; error?: string; }
 interface OrderResponse { order?: VerifiedOrder; error?: string; }
 interface DeliveryForm { recipientName: string; phone: string; address: string; contactInfo: string; }
@@ -134,7 +134,7 @@ export default function HomePage() {
       // Mark selected jerseys as separated locally
       setVerifiedOrder((prev) => {
         if (!prev) return prev;
-        const updated = { ...prev, jerseys: prev.jerseys.map((j, i) => selectedIndices.includes(i) ? { ...j, isSeparate: true, separateBy: deliveryForm.recipientName, separateStatus: "กำลังจัดเตรียมสินค้า" } : j) };
+        const updated = { ...prev, jerseys: prev.jerseys.map((j, i) => selectedIndices.includes(i) ? { ...j, isSeparate: true, separateBy: deliveryForm.recipientName, separateStatus: "กำลังจัดเตรียมสินค้า", trackingId: "" } : j) };
         return updated;
       });
       setShowSuccess(true); closeJerseyDetail();
@@ -260,6 +260,21 @@ export default function HomePage() {
               {selectedJersey.jersey.isSeparate ? (selectedJersey.jersey.separateStatus || "กำลังจัดเตรียมสินค้า") : (verifiedOrder.deliveryStatus || "กำลังจัดเตรียมสินค้า")}
             </div>
             <h2 className="modal-title">เสื้อตัวที่ {selectedJersey.index + 1}</h2>
+            {(() => {
+              const currentStatus = selectedJersey.jersey.isSeparate ? (selectedJersey.jersey.separateStatus || "กำลังจัดเตรียมสินค้า") : (verifiedOrder.deliveryStatus || "กำลังจัดเตรียมสินค้า");
+              const trackingNum = selectedJersey.jersey.isSeparate ? selectedJersey.jersey.trackingId : verifiedOrder.trackingId;
+              const isDelivered = currentStatus.includes("จัดส่งแล้ว");
+              return (
+                <>
+                  {isDelivered && trackingNum && (
+                    <div className="tracking-row">
+                      <span className="tracking-label">Tracking</span>
+                      <span className="tracking-number">{trackingNum}</span>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
             <div className="jersey-detail-grid">
               {selectedJersey.jersey.color && (<div className="jersey-detail-row"><span className="jersey-detail-label">สี</span><span className="jersey-detail-value">{selectedJersey.jersey.color.replace(/🩵|💖|🤍|🖤/g, "").trim()}</span></div>)}
               {selectedJersey.jersey.size && (<div className="jersey-detail-row"><span className="jersey-detail-label">ไซส์</span><span className="jersey-detail-value">{selectedJersey.jersey.size.replace(/\s*\(.*?\)/g, "").trim()}</span></div>)}

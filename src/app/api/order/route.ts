@@ -69,6 +69,7 @@ interface JerseyItem {
   isSeparate: boolean;
   separateBy: string;
   separateStatus: string;
+  trackingId: string;
 }
 
 interface OrderRow {
@@ -81,6 +82,7 @@ interface OrderRow {
   quantity: string;
   contact: string;
   deliveryStatus: string;
+  trackingId: string;
   separateFlags: string[];
   jerseys: JerseyItem[];
 }
@@ -93,6 +95,7 @@ interface VerifiedOrderResult {
   quantity: string;
   contact: string;
   deliveryStatus: string;
+  trackingId: string;
   jerseys: JerseyItem[];
 }
 
@@ -215,12 +218,14 @@ export async function POST(request: NextRequest) {
     const hasSeparated = enrichedJerseys.some((j) => j.isSeparate);
     if (hasSeparated) {
       try {
-        const sepStatuses = await fetchSeparateStatuses(order.orderId);
+        const sepData = await fetchSeparateStatuses(order.orderId);
         for (const jersey of enrichedJerseys) {
           if (jersey.isSeparate) {
             const idx = enrichedJerseys.indexOf(jersey);
+            const entry = sepData[idx + 1];
             jersey.separateStatus =
-              sepStatuses[idx + 1] || "กำลังจัดเตรียมสินค้า";
+              entry?.status || "กำลังจัดเตรียมสินค้า";
+            jersey.trackingId = entry?.trackingId || "";
           }
         }
       } catch (err) {
@@ -236,6 +241,7 @@ export async function POST(request: NextRequest) {
       quantity: order.quantity,
       contact: order.contact,
       deliveryStatus: order.deliveryStatus,
+      trackingId: order.trackingId,
       jerseys: enrichedJerseys,
     };
 
@@ -279,6 +285,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
   const quantityIdx = headers.findIndex((h) => h.includes("จำนวนเสื้อ"));
   const contactIdx = headers.findIndex((h) => h.includes("ช่องทางการติดต่อ"));
   const deliveryStatusIdx = headers.findIndex((h) => h.includes("สถานะการจัดส่ง"));
+  const trackingIdIdx = headers.findIndex((h) => h === "Tracking_ID");
 
   const name = nameIdx >= 0 ? (values[nameIdx] || "").trim() : "";
   const orderId = orderIdIdx >= 0 ? (values[orderIdIdx] || "").trim() : "";
@@ -289,6 +296,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
   const quantity = quantityIdx >= 0 ? (values[quantityIdx] || "").trim() : "";
   const contact = contactIdx >= 0 ? (values[contactIdx] || "").trim() : "";
   const deliveryStatus = deliveryStatusIdx >= 0 ? (values[deliveryStatusIdx] || "").trim() : "";
+  const trackingId = trackingIdIdx >= 0 ? (values[trackingIdIdx] || "").trim() : "";
 
   // Parse shirt_1 through shirt_10 flags
   const separateFlags: string[] = [];
@@ -326,6 +334,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
           isSeparate: isSep,
           separateBy,
           separateStatus: "",
+          trackingId: "",
         });
         jerseyCount++;
       }
@@ -342,6 +351,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
     quantity,
     contact,
     deliveryStatus,
+    trackingId,
     separateFlags,
     jerseys,
   };
@@ -373,11 +383,16 @@ function parseCSVLine(line: string): string[] {
   return result;
 }
 
-// ===== FETCH SEPARATE DELIVERY STATUSES =====
+// ===== FETCH SEPARATE DELIVERY STATUSES + TRACKING =====
+interface SepDeliveryEntry {
+  status: string;
+  trackingId: string;
+}
+
 async function fetchSeparateStatuses(
   orderId: string
-): Promise<Record<number, string>> {
-  const statuses: Record<number, string> = {};
+): Promise<Record<number, SepDeliveryEntry>> {
+  const entries: Record<number, SepDeliveryEntry> = {};
 
   try {
     const csvUrl = `https://docs.google.com/spreadsheets/d/${DELIVERY_SEP_SHEET_ID}/gviz/tq?tqx=out:csv`;
@@ -386,23 +401,66 @@ async function fetchSeparateStatuses(
     const lines = csv.split("\n").filter((l) => l.trim());
     if (lines.length < 2) return statuses;
 
+<<<<<<< Updated upstream
     const headers = parseCSVLine(lines[0]);
     const orderIdCol = headers.findIndex((h) => h.includes("Order_ID"));
     const shirtCol = headers.findIndex((h) => h.includes("เสื้อตัวที่"));
     const statusCol = headers.findIndex((h) => h.includes("สถานะการจัดส่ง"));
+=======
+    const token = await auth.getAccessToken();
 
-    if (orderIdCol < 0 || shirtCol < 0 || statusCol < 0) return statuses;
+    // First, get sheet metadata to find the sheet title
+    const metaUrl = `https://sheets.googleapis.com/v4/spreadsheets/${DELIVERY_SEP_SHEET_ID}?fields=sheets.properties.title`;
+    const metaRes = await fetch(metaUrl, {
+      headers: { Authorization: `Bearer ${token.token}` },
+      cache: "no-store",
+    });
+    if (!metaRes.ok) throw new Error(`Sheets metadata failed: ${metaRes.status}`);
+    const metaData = await metaRes.json();
+    const sheetTitle = metaData.sheets?.[0]?.properties?.title || "Sheet1";
+
+    // Fetch all values from the sheet
+    const encodedTitle = encodeURIComponent(sheetTitle);
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${DELIVERY_SEP_SHEET_ID}/values/${encodedTitle}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token.token}` },
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`Google Sheets API failed: ${res.status} ${errorText}`);
+    }
+
+    const data = await res.json();
+    if (!data.values || data.values.length < 2) return entries;
+
+    const headers = data.values[0].map((h: unknown) => String(h || "").trim());
+    const orderIdCol = headers.findIndex((h: string) => h.includes("Order_ID"));
+    const shirtCol = headers.findIndex((h: string) => h.includes("เสื้อตัวที่"));
+    const statusCol = headers.findIndex((h: string) => h.includes("สถานะการจัดส่ง"));
+    const trackingCol = headers.findIndex((h: string) => h === "Tracking_ID");
+>>>>>>> Stashed changes
+
+    if (orderIdCol < 0 || shirtCol < 0 || statusCol < 0) return entries;
 
     for (let i = 1; i < lines.length; i++) {
       const vals = parseCSVLine(lines[i]);
       if ((vals[orderIdCol] || "").trim() === orderId) {
         const shirtNums = (vals[shirtCol] || "")
           .split(",")
+<<<<<<< Updated upstream
           .map((s) => parseInt(s.trim()))
           .filter((n) => !isNaN(n));
         const status = (vals[statusCol] || "").trim();
+=======
+          .map((s: string) => parseInt(s.trim()))
+          .filter((n: number) => !isNaN(n));
+        const status = (vals[statusCol] || "");
+        const tracking = trackingCol >= 0 ? (vals[trackingCol] || "") : "";
+>>>>>>> Stashed changes
         for (const num of shirtNums) {
-          statuses[num] = status;
+          entries[num] = { status, trackingId: tracking };
         }
       }
     }
@@ -410,5 +468,5 @@ async function fetchSeparateStatuses(
     console.error("Error fetching separate statuses:", err);
   }
 
-  return statuses;
+  return entries;
 }

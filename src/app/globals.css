@@ -1101,6 +1101,37 @@ a {
   max-width: 440px;
 }
 
+/* ===== TRACKING NUMBER ROW ===== */
+.tracking-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.85rem;
+  background: rgba(72, 150, 96, 0.06);
+  border: 1px solid rgba(72, 150, 96, 0.15);
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+}
+
+.tracking-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #3a7d4e;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.tracking-number {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--brown-deep);
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 0.04em;
+  user-select: all;
+  word-break: break-all;
+}
+
 .jersey-detail-grid {
   display: flex;
   flex-direction: column;
