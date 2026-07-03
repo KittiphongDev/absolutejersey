@@ -285,7 +285,7 @@ function parseOrderFromValues(headers: string[], values: string[]): OrderRow {
   const quantityIdx = headers.findIndex((h) => h.includes("จำนวนเสื้อ"));
   const contactIdx = headers.findIndex((h) => h.includes("ช่องทางการติดต่อ"));
   const deliveryStatusIdx = headers.findIndex((h) => h.includes("สถานะการจัดส่ง"));
-  const trackingIdIdx = headers.findIndex((h) => h === "Tracking_ID");
+  const trackingIdIdx = headers.findIndex((h) => h .toLowerCase().includes("tracking"));
 
   const name = nameIdx >= 0 ? (values[nameIdx] || "").trim() : "";
   const orderId = orderIdIdx >= 0 ? (values[orderIdIdx] || "").trim() : "";
@@ -431,7 +431,7 @@ async function fetchSeparateStatuses(
     const orderIdCol = headers.findIndex((h: string) => h.includes("Order_ID"));
     const shirtCol = headers.findIndex((h: string) => h.includes("เสื้อตัวที่"));
     const statusCol = headers.findIndex((h: string) => h.includes("สถานะการจัดส่ง"));
-    const trackingCol = headers.findIndex((h: string) => h === "Tracking_ID");
+    const trackingCol = headers.findIndex((h: string) => h .toLowerCase().includes("tracking"));
 
     if (orderIdCol < 0 || shirtCol < 0 || statusCol < 0) return entries;
 
