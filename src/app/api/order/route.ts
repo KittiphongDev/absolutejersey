@@ -427,7 +427,7 @@ async function fetchSeparateStatuses(
     const data = await res.json();
     if (!data.values || data.values.length < 2) return entries;
 
-    const headers = data.values[0].map((h: any) => String(h || "").trim());
+    const headers = data.values[0].map((h: unknown) => String(h || "").trim());
     const orderIdCol = headers.findIndex((h: string) => h.includes("Order_ID"));
     const shirtCol = headers.findIndex((h: string) => h.includes("เสื้อตัวที่"));
     const statusCol = headers.findIndex((h: string) => h.includes("สถานะการจัดส่ง"));
@@ -436,7 +436,7 @@ async function fetchSeparateStatuses(
     if (orderIdCol < 0 || shirtCol < 0 || statusCol < 0) return entries;
 
     for (let i = 1; i < data.values.length; i++) {
-      const vals = data.values[i].map((v: any) => String(v || "").trim());
+      const vals = data.values[i].map((v: unknown) => String(v || "").trim());
       if ((vals[orderIdCol] || "") === orderId) {
         const shirtNums = (vals[shirtCol] || "")
           .split(",")
