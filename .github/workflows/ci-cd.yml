@@ -94,7 +94,7 @@ jobs:
           check /api/health
 
   deploy-production:
-    name: Deploy Production
+    name: Deploy Production (Staged)
     if: github.event_name == 'push'
     needs: ci
     runs-on: ubuntu-latest
@@ -118,12 +118,17 @@ jobs:
       - name: Build
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
-      # Deploys with production env vars but does NOT switch the live domain yet
+      # Deploys with production env vars but does NOT switch the live domain
       - name: Deploy (without promoting the domain)
         id: deploy
         run: |
           url=$(vercel deploy --prebuilt --prod --skip-domain --token=${{ secrets.VERCEL_TOKEN }})
           echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Staged Production deployment"
+            echo "$url"
+            echo "*(Ready for manual promotion)*"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Smoke test with production env (homepage + Sheets API health)
         env:
@@ -150,12 +155,3 @@ jobs:
           }
           check /
           check /api/health
-
-      # Only reached if the smoke test passed — switches the live domain over
-      - name: Promote to live domain
-        run: |
-          vercel promote "${{ steps.deploy.outputs.url }}" --token=${{ secrets.VERCEL_TOKEN }}
-          {
-            echo "### Production deployment promoted"
-            echo "${{ steps.deploy.outputs.url }}"
-          } >> "$GITHUB_STEP_SUMMARY"
